@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-legal-corpus-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiLegalCorpus",
+  "ontologySha256": "ed75fb2e57c3e4aec1cc2ece97991227129c4065a500aae8565aa43055cc8834",
+  "ontologyMetadataSha256": "a4cffd0d045f832ee454b2b394b120e9c7cc7c23fd55bfb40925e35d615e9db9",
+  "sdkTreeSha256": "6a22e7bf37e4f9f8ff152d898d7be17819b7e4433fd9ac0a8a083ba620c669ce",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "2a638fbad3d1af0e6043fb645ed2852f4ade22e45466f6f18d372e7b910834e2"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "a05b0ea55a038296d314b72801a7fdca889c25b5bd540a3476aab775e5b4aeeb"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "11945d81e422d7f1cfd0fe36dd5bd8da6da2ecbd3c6e2ad04bfa7dd62233c41e"
+    },
+    {
+      "path": "sdk/ontology/actions/closeIngestionBatch.ts",
+      "sha256": "d8cc392da39deb95b73d0f069340c0b69f631e9d14ac29320743bf6065151fcc"
+    },
+    {
+      "path": "sdk/ontology/actions/generateCoverageSnapshot.ts",
+      "sha256": "571d5ba7b449686122df27baa2b1c04b3779d1b46bf9dd9bef2c9573060cb77e"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestDocument.ts",
+      "sha256": "1e425ed93f7da018705c0dadaa9ee1138bd49c13c03a94a3d53b46d4739b11d6"
+    },
+    {
+      "path": "sdk/ontology/actions/toggleClassificationRule.ts",
+      "sha256": "2dde0d87cefe677196086d0f920b104b7a7239a7cf99eca962abb8c1e462eabe"
+    },
+    {
+      "path": "sdk/ontology/actions/updateJurisdictionMetadata.ts",
+      "sha256": "e28d75b2c0d42c1c4184a0847b939c6bc8cf6804ca57cd2e70124f0a7c14b49d"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "420f8fa685b90a51a28f0441f837ffda536f85c13691050ad7dad22fd583f6d6"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "3be1620b9eb8998d6725c3ab6b0c6fee9151cccbcf864574046171c9831f056c"
+    },
+    {
+      "path": "sdk/ontology/objects/CoverageSnapshot.ts",
+      "sha256": "f1f82c87a173dfbb5aeef5af1ffb962801e5860f7d4f2065352e1e0013cbfe8c"
+    },
+    {
+      "path": "sdk/ontology/objects/IngestionBatch.ts",
+      "sha256": "4fcb27bf8cccda1d6e3d8b0b08a7d24fd3da3ece47c7f083e73696f793c44af5"
+    },
+    {
+      "path": "sdk/ontology/objects/Jurisdiction.ts",
+      "sha256": "7a58f2e3e48ea157efe93f2d45b3588074125370bb7a0028b30675c4fc44b494"
+    },
+    {
+      "path": "sdk/ontology/objects/LegalSourceDocument.ts",
+      "sha256": "6307d8b2bcbe23e71a5d4fb61cb18247aca3d3a93ffa9773d312ea93334c82bd"
+    },
+    {
+      "path": "sdk/ontology/objects/SourceClassification.ts",
+      "sha256": "7c1a4b203765ed40b03b3a688b8806c8a079bf910b5135b74080ff8585cacc0a"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
