@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Jurisdiction } from './Jurisdiction.js';
 import type { IngestionBatch } from './IngestionBatch.js';
+import type { Jurisdiction } from './Jurisdiction.js';
 import type { SourceClassification } from './SourceClassification.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,23 +21,26 @@ import type {
 
 export namespace LegalSourceDocument {
   export type PropertyKeys =
-    | 'canonicalUri'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'docDid'
-    | 'docKey'
-    | 'docRkey'
     | 'docType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'sourceType'
+    | 'ingestedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceUri'
+    | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ingestionBatch: $SingleLinkAccessor<IngestionBatch>;
-    readonly jurisdiction: $SingleLinkAccessor<Jurisdiction>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly documents: IngestionBatch.ObjectSet;
+    readonly documentsViaDocumentCoveredInJurisdiction: Jurisdiction.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly sourceClassification: $SingleLinkAccessor<SourceClassification>;
   }
 
@@ -43,33 +48,15 @@ export namespace LegalSourceDocument {
     /**
      *   property status: active
      *
-     *   display name: 'CanonicalUri'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly canonicalUri: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DocDid'
-     */
-    readonly docDid: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DocKey'
-     */
-    readonly docKey: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DocRkey'
-     */
-    readonly docRkey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,9 +90,33 @@ export namespace LegalSourceDocument {
     /**
      *   property status: active
      *
-     *   display name: 'SourceType'
+     *   display name: 'IngestedAt'
      */
-    readonly sourceType: $PropType['string'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceUri'
+     */
+    readonly sourceUri: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Title'
+     */
+    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +159,7 @@ export interface LegalSourceDocument extends $ObjectTypeDefinition {
     strictProps: LegalSourceDocument.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LegalSourceDocument';
-    description: 'A primary legal source document ingested into the corpus, identified by a canonical URI and keyed via djb2 hash.';
+    description: 'A primary legal source document ingested into the corpus catalogue.';
     displayName: 'Legal Source Document';
     icon: {
       type: 'blueprint';
@@ -157,14 +168,16 @@ export interface LegalSourceDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ingestionBatch: $ObjectMetadata.Link<IngestionBatch, false>;
-      jurisdiction: $ObjectMetadata.Link<Jurisdiction, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      documents: $ObjectMetadata.Link<IngestionBatch, true>;
+      documentsViaDocumentCoveredInJurisdiction: $ObjectMetadata.Link<Jurisdiction, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       sourceClassification: $ObjectMetadata.Link<SourceClassification, false>;
     };
     pluralDisplayName: '';
@@ -174,33 +187,15 @@ export interface LegalSourceDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CanonicalUri'
+       *   display name: 'CanonicalTargetId'
        */
-      canonicalUri: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DocDid'
-       */
-      docDid: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DocKey'
-       */
-      docKey: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DocRkey'
-       */
-      docRkey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,9 +229,33 @@ export interface LegalSourceDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceType'
+       *   display name: 'IngestedAt'
        */
-      sourceType: $PropertyDef<'string', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceUri'
+       */
+      sourceUri: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Title'
+       */
+      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

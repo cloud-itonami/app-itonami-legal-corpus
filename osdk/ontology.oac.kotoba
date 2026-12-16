@@ -6,98 +6,117 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-legal-corpus")
   (:iri-base "https://itonami.cloud/ns/legal-corpus#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :legal-corpus/LegalSourceDocument
     (:extends [:kotoba/Resource])
-    (:implements [:legal-corpus/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :legal-corpus/entityId)
-    (:required [:legal-corpus/entityId :legal-corpus/canonicalUri :legal-corpus/docKey :legal-corpus/docDid :legal-corpus/docRkey :legal-corpus/sourceType :legal-corpus/docType])
-    (:invariant "Every LegalSourceDocument must have a canonicalUri that passes isValidCanonicalUri; documents with invalid URIs must be rejected at ingestio")
-    (:meaning "Resolves and normalizes URIs for legal source documents, enforcing the isValidCanonicalUri invariant before any document is ingested."))
-
-  (class :legal-corpus/Jurisdiction
-    (:extends [:kotoba/Resource])
-    (:implements [:legal-corpus/DomainGovernedArtifact])
-    (:primary-key :legal-corpus/entityId)
-    (:required [:legal-corpus/entityId :legal-corpus/jurisdictionCode :legal-corpus/jurisdictionName :legal-corpus/legalSystemType :legal-corpus/documentCount :legal-corpus/lastUpdated])
-    (:invariant "The docKey for any LegalSourceDocument must be exactly 8 hexadecimal characters derived from djb2 of the canonical content; no two active do")
-    (:meaning "Computes the deterministic 8-digit hex docKey from document content using djb2 hashing, ensuring stable document identity across ingestion r"))
-
-  (class :legal-corpus/CoverageSnapshot
-    (:extends [:kotoba/Resource])
-    (:implements [:legal-corpus/DomainGovernedArtifact])
-    (:primary-key :legal-corpus/entityId)
-    (:required [:legal-corpus/entityId :legal-corpus/snapshotTimestamp :legal-corpus/totalDocuments :legal-corpus/jurisdictionsCovered :legal-corpus/sourceTypesCovered :legal-corpus/coverageRatio :legal-corpus/isComplete])
-    (:invariant "A CoverageSnapshot's coverageRatio must be in [0.0, 1.0]; isComplete is true only when coverageRatio equals 1.0 and all source types are rep")
-    (:meaning "Aggregates document counts across jurisdictions and source types to produce a CoverageSnapshot, computing the coverageRatio against the expe"))
+    (:required [:legal-corpus/entityId :legal-corpus/sourceUri :legal-corpus/docType :legal-corpus/title :legal-corpus/ingestedAt])
+    (:invariant "Every LegalSourceDocument must have a non-empty sourceUri and a valid docType from the LegalSource enum.")
+    (:meaning "primary-source-record"))
 
   (class :legal-corpus/IngestionBatch
     (:extends [:kotoba/Resource])
-    (:implements [:legal-corpus/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :legal-corpus/entityId)
-    (:required [:legal-corpus/entityId :legal-corpus/batchLabel :legal-corpus/startedAt :legal-corpus/completedAt :legal-corpus/documentCount :legal-corpus/successCount :legal-corpus/failureCount])
-    (:invariant "An IngestionBatch may transition from pending to running, and from running to completed or failed; no batch may transition back to a prior s")
-    (:meaning "Manages the lifecycle of an IngestionBatch from pending through running to completed or failed, enforcing terminal state transitions."))
+    (:required [:legal-corpus/entityId :legal-corpus/batchLabel :legal-corpus/documentCount :legal-corpus/startedAt :legal-corpus/completedAt])
+    (:invariant "An IngestionBatch cannot be closed (completedAt set) unless all its documents have passed validation.")
+    (:meaning "batch-lifecycle-owner"))
+
+  (class :legal-corpus/Jurisdiction
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :legal-corpus/entityId)
+    (:required [:legal-corpus/entityId :legal-corpus/jurisdictionCode :legal-corpus/jurisdictionName :legal-corpus/coverageRatio :legal-corpus/lastUpdated])
+    (:invariant "A Jurisdiction must have a unique jurisdictionCode; coverageRatio must be between 0.0 and 1.0.")
+    (:meaning "territorial-scope"))
 
   (class :legal-corpus/SourceClassification
     (:extends [:kotoba/Resource])
-    (:implements [:legal-corpus/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :legal-corpus/entityId)
-    (:required [:legal-corpus/entityId :legal-corpus/sourceType :legal-corpus/docType :legal-corpus/retrievalStrategy :legal-corpus/indexWeight :legal-corpus/isEnabled])
-    (:invariant "For any given (sourceType, docType) pair, at most one SourceClassification rule may have isEnabled set to true; conflicting enabled rules mu")
-    (:meaning "Applies SourceClassification rules to determine retrieval strategy and index weight for documents matching a given sourceType and docType co"))
+    (:required [:legal-corpus/entityId :legal-corpus/ruleName :legal-corpus/isActive :legal-corpus/matchPattern :legal-corpus/assignedCategory])
+    (:invariant "A SourceClassification with isActive=true must have a non-empty matchPattern and assignedCategory.")
+    (:meaning "rule-governed-categorizer"))
 
-  (relation :legal-corpus/jurisdictionHasDocuments
-    (:from :legal-corpus/Jurisdiction)
+  (class :legal-corpus/CoverageSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :legal-corpus/entityId)
+    (:required [:legal-corpus/entityId :legal-corpus/snapshotLabel :legal-corpus/totalDocuments :legal-corpus/totalJurisdictions :legal-corpus/generatedAt :legal-corpus/overallCoverage])
+    (:invariant "A CoverageSnapshot must be generated after at least one IngestionBatch has been closed.")
+    (:meaning "temporal-coverage-audit"))
+
+  (relation :legal-corpus/documentBelongsToBatch
+    (:from :legal-corpus/LegalSourceDocument)
+    (:to :legal-corpus/IngestionBatch)
+    (:foreign-key :legal-corpus/entityId))
+
+  (relation :legal-corpus/documentCoveredInJurisdiction
+    (:from :legal-corpus/LegalSourceDocument)
+    (:to :legal-corpus/Jurisdiction)
+    (:foreign-key :legal-corpus/entityId))
+
+  (relation :legal-corpus/classificationAppliedToDocument
+    (:from :legal-corpus/SourceClassification)
     (:to :legal-corpus/LegalSourceDocument)
     (:foreign-key :legal-corpus/entityId))
 
-  (relation :legal-corpus/ingestionBatchContainsDocuments
-    (:from :legal-corpus/IngestionBatch)
-    (:to :legal-corpus/LegalSourceDocument)
-    (:foreign-key :legal-corpus/entityId))
-
-  (relation :legal-corpus/coverageSnapshotCoversJurisdictions
+  (relation :legal-corpus/snapshotCoversJurisdiction
     (:from :legal-corpus/CoverageSnapshot)
     (:to :legal-corpus/Jurisdiction)
     (:foreign-key :legal-corpus/entityId))
 
-  (relation :legal-corpus/sourceClassificationAppliesToDocuments
-    (:from :legal-corpus/SourceClassification)
-    (:to :legal-corpus/LegalSourceDocument)
-    (:foreign-key :legal-corpus/entityId))
+  (cross-relation :legal-corpus/legalCorpusToRepositoryAnchor
+    (:from :legal-corpus/LegalSourceDocument)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :legal-corpus/repositoryAnchorId))
+
+  (cross-relation :legal-corpus/legalCorpusToCanonicalParent
+    (:from :legal-corpus/LegalSourceDocument)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :legal-corpus/canonicalTargetId))
 
   (action :legal-corpus/ingest-document
     (:target :legal-corpus/LegalSourceDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new LegalSourceDocument record by normalizing the canonical URI, computing docKey/docDid/docRkey, and classifying the source type and doc type."))
-
-  (action :legal-corpus/update-jurisdiction-metadata
-    (:target :legal-corpus/Jurisdiction)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Updates jurisdiction name, legal system type, or document count for an existing jurisdiction record."))
-
-  (action :legal-corpus/generate-coverage-snapshot
-    (:target :legal-corpus/CoverageSnapshot)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Produces a new coverage snapshot by aggregating document counts across jurisdictions and source types, computing the coverage ratio."))
+    (:meaning "Ingest a new legal source document into the corpus catalogue."))
 
   (action :legal-corpus/close-ingestion-batch
     (:target :legal-corpus/IngestionBatch)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks an ingestion batch as completed or failed, recording the completion timestamp and final success/failure counts."))
+    (:meaning "Mark an ingestion batch as completed and finalize its document count."))
 
   (action :legal-corpus/toggle-classification-rule
     (:target :legal-corpus/SourceClassification)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enables or disables a source classification rule, affecting how documents of matching source type and doc type are indexed."))
+    (:meaning "Activate or deactivate a source classification rule."))
+
+  (action :legal-corpus/update-jurisdiction-metadata
+    (:target :legal-corpus/Jurisdiction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update jurisdiction code, name, or coverage ratio metadata."))
+
+  (action :legal-corpus/generate-coverage-snapshot
+    (:target :legal-corpus/CoverageSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generate a point-in-time coverage snapshot across all jurisdictions."))
 
 )

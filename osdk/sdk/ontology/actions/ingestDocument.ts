@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    canonicalUri: {
-      displayName: 'CanonicalUri';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,28 +23,10 @@ export namespace ingestDocument {
       nullable: false;
       type: 'timestamp';
     };
-    docDid: {
-      displayName: 'DocDid';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    docKey: {
-      displayName: 'DocKey';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    docRkey: {
-      displayName: 'DocRkey';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     docType: {
       displayName: 'DocType';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     egressPermitted: {
@@ -71,10 +53,34 @@ export namespace ingestDocument {
       nullable: false;
       type: 'string';
     };
-    sourceType: {
-      displayName: 'SourceType';
+    ingestedAt: {
+      displayName: 'IngestedAt';
       multiplicity: false;
       nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceUri: {
+      displayName: 'SourceUri';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    title: {
+      displayName: 'Title';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -92,20 +98,14 @@ export namespace ingestDocument {
   };
 
   /**
-   * Creates a new LegalSourceDocument record by normalizing the canonical URI, computing docKey/docDid/docRkey, and classifying the source type and doc type.
+   * Ingest a new legal source document into the corpus catalogue.
    */
   export interface Params {
-    readonly canonicalUri: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly docDid: ActionParam.PrimitiveType<'string'>;
-
-    readonly docKey: ActionParam.PrimitiveType<'string'>;
-
-    readonly docRkey?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly docType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly docType: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -115,7 +115,15 @@ export namespace ingestDocument {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceUri: ActionParam.PrimitiveType<'string'>;
+
+    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace ingestDocument {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new LegalSourceDocument record by normalizing the canonical URI, computing docKey/docDid/docRkey, and classifying the source type and doc type.
+     * Ingest a new legal source document into the corpus catalogue.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestDocument.Params,
@@ -140,30 +148,31 @@ export namespace ingestDocument {
 }
 
 /**
- * Creates a new LegalSourceDocument record by normalizing the canonical URI, computing docKey/docDid/docRkey, and classifying the source type and doc type.
+ * Ingest a new legal source document into the corpus catalogue.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} canonicalUri
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} docDid
- * @param {ActionParam.PrimitiveType<"string">} docKey
- * @param {ActionParam.PrimitiveType<"string">} [docRkey]
- * @param {ActionParam.PrimitiveType<"string">} [docType]
+ * @param {ActionParam.PrimitiveType<"string">} docType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [sourceType]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceUri
+ * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestDocument extends ActionDefinition<ingestDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestDocument';
-    description: 'Creates a new LegalSourceDocument record by normalizing the canonical URI, computing docKey/docDid/docRkey, and classifying the source type and doc type.';
+    description: 'Ingest a new legal source document into the corpus catalogue.';
     displayName: 'Ingest Document';
     modifiedEntities: {
       LegalSourceDocument: {

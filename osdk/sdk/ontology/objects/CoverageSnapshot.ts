@@ -17,17 +17,19 @@ import type {
 
 export namespace CoverageSnapshot {
   export type PropertyKeys =
-    | 'coverageRatio'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'generatedAt'
     | 'governanceStatus'
-    | 'isComplete'
-    | 'jurisdictionsCovered'
-    | 'snapshotTimestamp'
-    | 'sourceTypesCovered'
+    | 'ontologyVerificationState'
+    | 'overallCoverage'
+    | 'repositoryAnchorId'
+    | 'snapshotLabel'
     | 'totalDocuments'
+    | 'totalJurisdictions'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -39,9 +41,9 @@ export namespace CoverageSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'CoverageRatio'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coverageRatio: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,39 +71,51 @@ export namespace CoverageSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'GeneratedAt'
+     */
+    readonly generatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionsCovered'
+     *   display name: 'OverallCoverage'
      */
-    readonly jurisdictionsCovered: $PropType['integer'] | undefined;
+    readonly overallCoverage: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotTimestamp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly snapshotTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceTypesCovered'
+     *   display name: 'SnapshotLabel'
      */
-    readonly sourceTypesCovered: $PropType['integer'] | undefined;
+    readonly snapshotLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TotalDocuments'
      */
     readonly totalDocuments: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalJurisdictions'
+     */
+    readonly totalJurisdictions: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
     strictProps: CoverageSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoverageSnapshot';
-    description: 'A point-in-time coverage report produced by the coverage function, measuring corpus completeness per jurisdiction and source type.';
+    description: 'A point-in-time snapshot of corpus coverage across jurisdictions.';
     displayName: 'Coverage Snapshot';
     icon: {
       type: 'blueprint';
@@ -153,10 +167,10 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       jurisdictions: $ObjectMetadata.Link<Jurisdiction, true>;
@@ -168,9 +182,9 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CoverageRatio'
+       *   display name: 'CanonicalTargetId'
        */
-      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,39 +212,51 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GeneratedAt'
+       */
+      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'OntologyVerificationState'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionsCovered'
+       *   display name: 'OverallCoverage'
        */
-      jurisdictionsCovered: $PropertyDef<'integer', 'nullable', 'single'>;
+      overallCoverage: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotTimestamp'
+       *   display name: 'RepositoryAnchorId'
        */
-      snapshotTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceTypesCovered'
+       *   display name: 'SnapshotLabel'
        */
-      sourceTypesCovered: $PropertyDef<'integer', 'nullable', 'single'>;
+      snapshotLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TotalDocuments'
        */
       totalDocuments: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalJurisdictions'
+       */
+      totalJurisdictions: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

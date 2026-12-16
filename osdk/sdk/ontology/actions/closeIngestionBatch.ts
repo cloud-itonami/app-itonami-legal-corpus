@@ -17,10 +17,16 @@ export namespace closeIngestionBatch {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     createdAt: {
@@ -32,7 +38,7 @@ export namespace closeIngestionBatch {
     documentCount: {
       displayName: 'DocumentCount';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
     egressPermitted: {
@@ -53,16 +59,22 @@ export namespace closeIngestionBatch {
       nullable: false;
       type: 'string';
     };
-    failureCount: {
-      displayName: 'FailureCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     startedAt: {
@@ -70,12 +82,6 @@ export namespace closeIngestionBatch {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    successCount: {
-      displayName: 'SuccessCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,16 +98,18 @@ export namespace closeIngestionBatch {
   };
 
   /**
-   * Marks an ingestion batch as completed or failed, recording the completion timestamp and final success/failure counts.
+   * Mark an ingestion batch as completed and finalize its document count.
    */
   export interface Params {
     readonly batchLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly documentCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly documentCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,13 +117,13 @@ export namespace closeIngestionBatch {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly failureCount?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly successCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace closeIngestionBatch {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an ingestion batch as completed or failed, recording the completion timestamp and final success/failure counts.
+     * Mark an ingestion batch as completed and finalize its document count.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: closeIngestionBatch.Params,
@@ -140,30 +148,31 @@ export namespace closeIngestionBatch {
 }
 
 /**
- * Marks an ingestion batch as completed or failed, recording the completion timestamp and final success/failure counts.
+ * Mark an ingestion batch as completed and finalize its document count.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} batchLabel
- * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [documentCount]
+ * @param {ActionParam.PrimitiveType<"integer">} documentCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [failureCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
- * @param {ActionParam.PrimitiveType<"integer">} [successCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface closeIngestionBatch extends ActionDefinition<closeIngestionBatch.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'closeIngestionBatch';
-    description: 'Marks an ingestion batch as completed or failed, recording the completion timestamp and final success/failure counts.';
+    description: 'Mark an ingestion batch as completed and finalize its document count.';
     displayName: 'Close Ingestion Batch';
     modifiedEntities: {
       IngestionBatch: {

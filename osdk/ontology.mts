@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-legal-corpus under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,71 +128,23 @@ export const objLegalSourceDocument = defineObject({
   apiName: "LegalSourceDocument",
   displayName: "Legal Source Document",
   pluralDisplayName: "Legal Source Documents",
-  description: "A primary legal source document ingested into the corpus, identified by a canonical URI and keyed via djb2 hash.",
+  description: "A primary legal source document ingested into the corpus catalogue.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    canonicalUri: str(),
-    docKey: str(),
-    docDid: str(),
-    docRkey: str(),
-    sourceType: str(),
+    sourceUri: str(),
     docType: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objJurisdiction = defineObject({
-  apiName: "Jurisdiction",
-  displayName: "Jurisdiction",
-  pluralDisplayName: "Jurisdictions",
-  description: "A legal jurisdiction tracked in the corpus, used to classify and group legal source documents.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    jurisdictionCode: str(),
-    jurisdictionName: str(),
-    legalSystemType: str(),
-    documentCount: int(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCoverageSnapshot = defineObject({
-  apiName: "CoverageSnapshot",
-  displayName: "Coverage Snapshot",
-  pluralDisplayName: "Coverage Snapshots",
-  description: "A point-in-time coverage report produced by the coverage function, measuring corpus completeness per jurisdiction and source type.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    snapshotTimestamp: ts(),
-    totalDocuments: int(),
-    jurisdictionsCovered: int(),
-    sourceTypesCovered: int(),
-    coverageRatio: dbl(),
-    isComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    title: str(),
+    ingestedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,22 +154,49 @@ export const objIngestionBatch = defineObject({
   apiName: "IngestionBatch",
   displayName: "Ingestion Batch",
   pluralDisplayName: "Ingestion Batchs",
-  description: "A batch of documents processed through the ingestDocument function, tracking batch-level status and metrics.",
+  description: "A batch of documents ingested together into the legal corpus.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     batchLabel: str(),
+    documentCount: int(),
     startedAt: ts(),
     completedAt: ts(),
-    documentCount: int(),
-    successCount: int(),
-    failureCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objJurisdiction = defineObject({
+  apiName: "Jurisdiction",
+  displayName: "Jurisdiction",
+  pluralDisplayName: "Jurisdictions",
+  description: "A legal jurisdiction (country, state, or territory) covered by the corpus.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    jurisdictionCode: str(),
+    jurisdictionName: str(),
+    coverageRatio: dbl(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,53 +206,59 @@ export const objSourceClassification = defineObject({
   apiName: "SourceClassification",
   displayName: "Source Classification",
   pluralDisplayName: "Source Classifications",
-  description: "A classification rule mapping source types and document types to retrieval and indexing behavior.",
+  description: "A classification rule applied to legal source documents.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceType: str(),
-    docType: str(),
-    retrievalStrategy: str(),
-    indexWeight: dbl(),
-    isEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    ruleName: str(),
+    isActive: bool(),
+    matchPattern: str(),
+    assignedCategory: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkJurisdictionHasDocuments = defineLink({
-  apiName: "jurisdictionHasDocuments",
-  one: {
-    object: objJurisdiction,
-    metadata: {
-      apiName: "documents",
-      displayName: "documents",
-      pluralDisplayName: "documents",
-      visibility: "NORMAL",
-    },
+export const objCoverageSnapshot = defineObject({
+  apiName: "CoverageSnapshot",
+  displayName: "Coverage Snapshot",
+  pluralDisplayName: "Coverage Snapshots",
+  description: "A point-in-time snapshot of corpus coverage across jurisdictions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    snapshotLabel: str(),
+    totalDocuments: int(),
+    totalJurisdictions: int(),
+    generatedAt: ts(),
+    overallCoverage: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objLegalSourceDocument,
-    metadata: {
-      apiName: "jurisdiction",
-      displayName: "jurisdiction",
-      pluralDisplayName: "jurisdiction",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkIngestionBatchContainsDocuments = defineLink({
-  apiName: "ingestionBatchContainsDocuments",
+export const linkDocumentBelongsToBatch = defineLink({
+  apiName: "documentBelongsToBatch",
   one: {
-    object: objIngestionBatch,
+    object: objLegalSourceDocument,
     metadata: {
       apiName: "documents",
       displayName: "documents",
@@ -238,7 +267,7 @@ export const linkIngestionBatchContainsDocuments = defineLink({
     },
   },
   toMany: {
-    object: objLegalSourceDocument,
+    object: objIngestionBatch,
     metadata: {
       apiName: "ingestionBatch",
       displayName: "ingestionBatch",
@@ -249,8 +278,54 @@ export const linkIngestionBatchContainsDocuments = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCoverageSnapshotCoversJurisdictions = defineLink({
-  apiName: "coverageSnapshotCoversJurisdictions",
+export const linkDocumentCoveredInJurisdiction = defineLink({
+  apiName: "documentCoveredInJurisdiction",
+  one: {
+    object: objLegalSourceDocument,
+    metadata: {
+      apiName: "documentsViaDocumentCoveredInJurisdiction",
+      displayName: "documentsViaDocumentCoveredInJurisdiction",
+      pluralDisplayName: "documentsViaDocumentCoveredInJurisdiction",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objJurisdiction,
+    metadata: {
+      apiName: "jurisdiction",
+      displayName: "jurisdiction",
+      pluralDisplayName: "jurisdiction",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkClassificationAppliedToDocument = defineLink({
+  apiName: "classificationAppliedToDocument",
+  one: {
+    object: objSourceClassification,
+    metadata: {
+      apiName: "classifiedDocuments",
+      displayName: "classifiedDocuments",
+      pluralDisplayName: "classifiedDocuments",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalSourceDocument,
+    metadata: {
+      apiName: "sourceClassification",
+      displayName: "sourceClassification",
+      pluralDisplayName: "sourceClassification",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSnapshotCoversJurisdiction = defineLink({
+  apiName: "snapshotCoversJurisdiction",
   one: {
     object: objCoverageSnapshot,
     metadata: {
@@ -272,78 +347,63 @@ export const linkCoverageSnapshotCoversJurisdictions = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSourceClassificationAppliesToDocuments = defineLink({
-  apiName: "sourceClassificationAppliesToDocuments",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "legalCorpusToRepositoryAnchor",
   one: {
-    object: objSourceClassification,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "documents",
-      displayName: "documents",
-      pluralDisplayName: "documents",
+      apiName: "legalCorpusGovernedRecords",
+      displayName: "legalCorpusGovernedRecords",
+      pluralDisplayName: "legalCorpusGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objLegalSourceDocument,
     metadata: {
-      apiName: "sourceClassification",
-      displayName: "sourceClassification",
-      pluralDisplayName: "sourceClassification",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "legalCorpusToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "legalCorpusDomainItems",
+      displayName: "legalCorpusDomainItems",
+      pluralDisplayName: "legalCorpusDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalSourceDocument,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionIngestDocument = defineCreateObjectAction({
   objectType: objLegalSourceDocument,
   apiName: "ingest-document",
   displayName: "Ingest Document",
-  description: "Creates a new LegalSourceDocument record by normalizing the canonical URI, computing docKey/docDid/docRkey, and classifying the source type and doc type.",
+  description: "Ingest a new legal source document into the corpus catalogue.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    canonicalUri: reqStr(),
-    docKey: reqStr(),
-    docDid: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpdateJurisdictionMetadata = defineCreateObjectAction({
-  objectType: objJurisdiction,
-  apiName: "update-jurisdiction-metadata",
-  displayName: "Update Jurisdiction Metadata",
-  description: "Updates jurisdiction name, legal system type, or document count for an existing jurisdiction record.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    jurisdictionCode: reqStr(),
-    jurisdictionName: reqStr(),
-    legalSystemType: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateCoverageSnapshot = defineCreateObjectAction({
-  objectType: objCoverageSnapshot,
-  apiName: "generate-coverage-snapshot",
-  displayName: "Generate Coverage Snapshot",
-  description: "Produces a new coverage snapshot by aggregating document counts across jurisdictions and source types, computing the coverage ratio.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    snapshotTimestamp: reqTs(),
-    totalDocuments: reqInt(),
-    jurisdictionsCovered: reqInt(),
+    sourceUri: reqStr(),
+    docType: reqStr(),
+    title: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,13 +416,13 @@ export const actionCloseIngestionBatch = defineCreateObjectAction({
   objectType: objIngestionBatch,
   apiName: "close-ingestion-batch",
   displayName: "Close Ingestion Batch",
-  description: "Marks an ingestion batch as completed or failed, recording the completion timestamp and final success/failure counts.",
+  description: "Mark an ingestion batch as completed and finalize its document count.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     batchLabel: reqStr(),
+    documentCount: reqInt(),
     startedAt: reqTs(),
-    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,13 +435,51 @@ export const actionToggleClassificationRule = defineCreateObjectAction({
   objectType: objSourceClassification,
   apiName: "toggle-classification-rule",
   displayName: "Toggle Classification Rule",
-  description: "Enables or disables a source classification rule, affecting how documents of matching source type and doc type are indexed.",
+  description: "Activate or deactivate a source classification rule.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceType: reqStr(),
-    docType: reqStr(),
-    retrievalStrategy: reqStr(),
+    ruleName: reqStr(),
+    isActive: reqBool(),
+    matchPattern: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateJurisdictionMetadata = defineCreateObjectAction({
+  objectType: objJurisdiction,
+  apiName: "update-jurisdiction-metadata",
+  displayName: "Update Jurisdiction Metadata",
+  description: "Update jurisdiction code, name, or coverage ratio metadata.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    jurisdictionCode: reqStr(),
+    jurisdictionName: reqStr(),
+    coverageRatio: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateCoverageSnapshot = defineCreateObjectAction({
+  objectType: objCoverageSnapshot,
+  apiName: "generate-coverage-snapshot",
+  displayName: "Generate Coverage Snapshot",
+  description: "Generate a point-in-time coverage snapshot across all jurisdictions.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    snapshotLabel: reqStr(),
+    totalDocuments: reqInt(),
+    totalJurisdictions: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateCoverageSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    coverageRatio: {
-      displayName: 'CoverageRatio';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,38 +41,50 @@ export namespace generateCoverageSnapshot {
       nullable: false;
       type: 'string';
     };
+    generatedAt: {
+      displayName: 'GeneratedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isComplete: {
-      displayName: 'IsComplete';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    jurisdictionsCovered: {
-      displayName: 'JurisdictionsCovered';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    snapshotTimestamp: {
-      displayName: 'SnapshotTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    sourceTypesCovered: {
-      displayName: 'SourceTypesCovered';
+    overallCoverage: {
+      displayName: 'OverallCoverage';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotLabel: {
+      displayName: 'SnapshotLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     totalDocuments: {
       displayName: 'TotalDocuments';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    totalJurisdictions: {
+      displayName: 'TotalJurisdictions';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -92,10 +104,10 @@ export namespace generateCoverageSnapshot {
   };
 
   /**
-   * Produces a new coverage snapshot by aggregating document counts across jurisdictions and source types, computing the coverage ratio.
+   * Generate a point-in-time coverage snapshot across all jurisdictions.
    */
   export interface Params {
-    readonly coverageRatio?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,17 +117,21 @@ export namespace generateCoverageSnapshot {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isComplete?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly jurisdictionsCovered: ActionParam.PrimitiveType<'integer'>;
+    readonly overallCoverage?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly snapshotTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceTypesCovered?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly snapshotLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly totalDocuments: ActionParam.PrimitiveType<'integer'>;
+
+    readonly totalJurisdictions: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace generateCoverageSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produces a new coverage snapshot by aggregating document counts across jurisdictions and source types, computing the coverage ratio.
+     * Generate a point-in-time coverage snapshot across all jurisdictions.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateCoverageSnapshot.Params,
@@ -140,30 +156,32 @@ export namespace generateCoverageSnapshot {
 }
 
 /**
- * Produces a new coverage snapshot by aggregating document counts across jurisdictions and source types, computing the coverage ratio.
+ * Generate a point-in-time coverage snapshot across all jurisdictions.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [coverageRatio]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isComplete]
- * @param {ActionParam.PrimitiveType<"integer">} jurisdictionsCovered
- * @param {ActionParam.PrimitiveType<"timestamp">} snapshotTimestamp
- * @param {ActionParam.PrimitiveType<"integer">} [sourceTypesCovered]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [overallCoverage]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} snapshotLabel
  * @param {ActionParam.PrimitiveType<"integer">} totalDocuments
+ * @param {ActionParam.PrimitiveType<"integer">} totalJurisdictions
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateCoverageSnapshot extends ActionDefinition<generateCoverageSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateCoverageSnapshot';
-    description: 'Produces a new coverage snapshot by aggregating document counts across jurisdictions and source types, computing the coverage ratio.';
+    description: 'Generate a point-in-time coverage snapshot across all jurisdictions.';
     displayName: 'Generate Coverage Snapshot';
     modifiedEntities: {
       CoverageSnapshot: {

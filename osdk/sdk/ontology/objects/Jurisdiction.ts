@@ -18,8 +18,9 @@ import type {
 
 export namespace Jurisdiction {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'coverageRatio'
     | 'createdAt'
-    | 'documentCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
@@ -27,28 +28,35 @@ export namespace Jurisdiction {
     | 'jurisdictionCode'
     | 'jurisdictionName'
     | 'lastUpdated'
-    | 'legalSystemType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly coverageSnapshot: $SingleLinkAccessor<CoverageSnapshot>;
-    readonly documents: LegalSourceDocument.ObjectSet;
+    readonly jurisdiction: $SingleLinkAccessor<LegalSourceDocument>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DocumentCount'
+     *   display name: 'CoverageRatio'
      */
-    readonly documentCount: $PropType['integer'] | undefined;
+    readonly coverageRatio: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +102,15 @@ export namespace Jurisdiction {
     /**
      *   property status: active
      *
-     *   display name: 'LegalSystemType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly legalSystemType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface Jurisdiction extends $ObjectTypeDefinition {
     strictProps: Jurisdiction.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Jurisdiction';
-    description: 'A legal jurisdiction tracked in the corpus, used to classify and group legal source documents.';
+    description: 'A legal jurisdiction (country, state, or territory) covered by the corpus.';
     displayName: 'Jurisdiction';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface Jurisdiction extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       coverageSnapshot: $ObjectMetadata.Link<CoverageSnapshot, false>;
-      documents: $ObjectMetadata.Link<LegalSourceDocument, true>;
+      jurisdiction: $ObjectMetadata.Link<LegalSourceDocument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +178,21 @@ export interface Jurisdiction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DocumentCount'
+       *   display name: 'CoverageRatio'
        */
-      documentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +238,15 @@ export interface Jurisdiction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LegalSystemType'
+       *   display name: 'OntologyVerificationState'
        */
-      legalSystemType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
