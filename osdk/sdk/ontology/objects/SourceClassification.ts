@@ -17,36 +17,44 @@ import type {
 
 export namespace SourceClassification {
   export type PropertyKeys =
+    | 'assignedCategory'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'docType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'indexWeight'
-    | 'isEnabled'
-    | 'retrievalStrategy'
-    | 'sourceType'
+    | 'isActive'
+    | 'matchPattern'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly documents: LegalSourceDocument.ObjectSet;
+    readonly classifiedDocuments: LegalSourceDocument.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'AssignedCategory'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly assignedCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DocType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly docType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace SourceClassification {
     /**
      *   property status: active
      *
-     *   display name: 'IndexWeight'
+     *   display name: 'IsActive'
      */
-    readonly indexWeight: $PropType['double'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
+     *   display name: 'MatchPattern'
      */
-    readonly isEnabled: $PropType['boolean'] | undefined;
+    readonly matchPattern: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetrievalStrategy'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retrievalStrategy: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleName'
+     */
+    readonly ruleName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface SourceClassification extends $ObjectTypeDefinition {
     strictProps: SourceClassification.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SourceClassification';
-    description: 'A classification rule mapping source types and document types to retrieval and indexing behavior.';
+    description: 'A classification rule applied to legal source documents.';
     displayName: 'Source Classification';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface SourceClassification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      documents: $ObjectMetadata.Link<LegalSourceDocument, true>;
+      classifiedDocuments: $ObjectMetadata.Link<LegalSourceDocument, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +175,21 @@ export interface SourceClassification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'AssignedCategory'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      assignedCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DocType'
+       *   display name: 'CanonicalTargetId'
        */
-      docType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface SourceClassification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IndexWeight'
+       *   display name: 'IsActive'
        */
-      indexWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
+       *   display name: 'MatchPattern'
        */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      matchPattern: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetrievalStrategy'
+       *   display name: 'OntologyVerificationState'
        */
-      retrievalStrategy: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceType'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleName'
+       */
+      ruleName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

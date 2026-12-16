@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-legal-corpus
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.legalcorpus.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-legal-corpus")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6911)
+    (:md/sha256 "822b2f5606610d903e9fb16f19b8ef1d1e99f2e63583c6912e4058ffd3171b8c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 9633)
+    (:md/sha256 "35db4adec0592ea149cd9b361620637a2ad31f269bd1bb9522e706468b931c43"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 7174)
+    (:md/sha256 "8b36d400c55fbbcb2f8a95e8bc1b12b87f2a4914f10b8f45e9a0713d7b63a290"))
+
+)

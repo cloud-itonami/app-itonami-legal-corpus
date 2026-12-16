@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace toggleClassificationRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    assignedCategory: {
+      displayName: 'AssignedCategory';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    docType: {
-      displayName: 'DocType';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,26 +53,32 @@ export namespace toggleClassificationRule {
       nullable: false;
       type: 'string';
     };
-    indexWeight: {
-      displayName: 'IndexWeight';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    isEnabled: {
-      displayName: 'IsEnabled';
-      multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    retrievalStrategy: {
-      displayName: 'RetrievalStrategy';
+    matchPattern: {
+      displayName: 'MatchPattern';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceType: {
-      displayName: 'SourceType';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleName: {
+      displayName: 'RuleName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +98,14 @@ export namespace toggleClassificationRule {
   };
 
   /**
-   * Enables or disables a source classification rule, affecting how documents of matching source type and doc type are indexed.
+   * Activate or deactivate a source classification rule.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly assignedCategory?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly docType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +115,15 @@ export namespace toggleClassificationRule {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly indexWeight?: ActionParam.PrimitiveType<'double'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly isEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly matchPattern: ActionParam.PrimitiveType<'string'>;
 
-    readonly retrievalStrategy: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceType: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ruleName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace toggleClassificationRule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enables or disables a source classification rule, affecting how documents of matching source type and doc type are indexed.
+     * Activate or deactivate a source classification rule.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: toggleClassificationRule.Params,
@@ -132,29 +148,31 @@ export namespace toggleClassificationRule {
 }
 
 /**
- * Enables or disables a source classification rule, affecting how documents of matching source type and doc type are indexed.
+ * Activate or deactivate a source classification rule.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [assignedCategory]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} docType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [indexWeight]
- * @param {ActionParam.PrimitiveType<"boolean">} [isEnabled]
- * @param {ActionParam.PrimitiveType<"string">} retrievalStrategy
- * @param {ActionParam.PrimitiveType<"string">} sourceType
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} matchPattern
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} ruleName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface toggleClassificationRule extends ActionDefinition<toggleClassificationRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'toggleClassificationRule';
-    description: 'Enables or disables a source classification rule, affecting how documents of matching source type and doc type are indexed.';
+    description: 'Activate or deactivate a source classification rule.';
     displayName: 'Toggle Classification Rule';
     modifiedEntities: {
       SourceClassification: {

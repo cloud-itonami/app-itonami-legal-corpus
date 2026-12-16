@@ -18,21 +18,22 @@ import type {
 export namespace IngestionBatch {
   export type PropertyKeys =
     | 'batchLabel'
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'documentCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'failureCount'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
-    | 'successCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly documents: LegalSourceDocument.ObjectSet;
+    readonly ingestionBatch: $SingleLinkAccessor<LegalSourceDocument>;
   }
 
   export interface Props {
@@ -42,6 +43,12 @@ export namespace IngestionBatch {
      *   display name: 'BatchLabel'
      */
     readonly batchLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +88,27 @@ export namespace IngestionBatch {
     /**
      *   property status: active
      *
-     *   display name: 'FailureCount'
-     */
-    readonly failureCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SuccessCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly successCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface IngestionBatch extends $ObjectTypeDefinition {
     strictProps: IngestionBatch.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IngestionBatch';
-    description: 'A batch of documents processed through the ingestDocument function, tracking batch-level status and metrics.';
+    description: 'A batch of documents ingested together into the legal corpus.';
     displayName: 'Ingestion Batch';
     icon: {
       type: 'blueprint';
@@ -153,13 +160,13 @@ export interface IngestionBatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      documents: $ObjectMetadata.Link<LegalSourceDocument, true>;
+      ingestionBatch: $ObjectMetadata.Link<LegalSourceDocument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,6 +178,12 @@ export interface IngestionBatch extends $ObjectTypeDefinition {
        *   display name: 'BatchLabel'
        */
       batchLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +223,27 @@ export interface IngestionBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FailureCount'
-       */
-      failureCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SuccessCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      successCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
